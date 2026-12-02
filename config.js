@@ -85,6 +85,14 @@ module.exports = {
       extractVersionTemplate: "^v(?<version>.+)$",
     },
     {
+      // ARG pins marked "# renovate: datasource=… depName=…" in Dockerfiles (k3s-apps' claude-code CLI).
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)Dockerfile$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nARG \\w+=(?<currentValue>\\S+)",
+      ],
+    },
+    {
       // This repo's own Renovate pin, in both workflows.
       customType: "regex",
       managerFilePatterns: ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
@@ -101,10 +109,10 @@ module.exports = {
     { matchManagers: ["terraform"], matchDatasources: ["docker"], enabled: false },
     // Built from terraform-provider-fritzbox and not in any registry; bumped by hand.
     { matchPackageNames: ["kandlerli/fritzbox"], enabled: false },
-    // One PR per repo for everything below a major; k3s always on its own, it upgrades the cluster, and own images too.
+    // One PR per repo for everything below a major; k3s always on its own, it upgrades the cluster, own images and the Claude Code CLI too.
     {
       matchUpdateTypes: ["minor", "patch", "digest", "pinDigest"],
-      matchDepNames: ["!k3s-io/k3s", "!ghcr.io/kandlerli/**"],
+      matchDepNames: ["!k3s-io/k3s", "!ghcr.io/kandlerli/**", "!@anthropic-ai/claude-code"],
       groupName: "non-major",
     },
     ...slots.map(([name, weekday]) => ({
@@ -126,6 +134,13 @@ module.exports = {
       matchRepositories: rolledOutByHand.map(repo),
       prBodyNotes: [
         "- [ ] I roll this out myself after merging, or nothing here needs a rollout. <!-- rollout-ack -->",
+      ],
+    },
+    // New CLI versions can add tools the managed settings don't deny yet (ADR 0038).
+    {
+      matchDepNames: ["@anthropic-ai/claude-code"],
+      prBodyNotes: [
+        "> [!WARNING]\n> Claude Code CLI bump: run the refusal tests in `argocd/claude-code/README.md` with the new version before merging.",
       ],
     },
     // The new major's entrypoint refuses an old data directory: k3s-apps #238, reverted in #240.
