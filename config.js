@@ -126,6 +126,8 @@ module.exports = {
       schedule: ["at any time"],
       minimumReleaseAge: null,
     },
+    // tickbook is deployed by release: only X.Y.Z tags, not 1, 1.0, latest, main or commit SHAs.
+    { matchDepNames: ["ghcr.io/kandlerli/tickbook"], allowedVersions: "/^\\d+\\.\\d+\\.\\d+$/" },
     ...slots.map(([name, , day]) => ({
       matchRepositories: [repo(name)],
       matchUpdateTypes: ["lockFileMaintenance"],

@@ -42,10 +42,12 @@ strings in `.tf`/`.tfvars` and in workflow matrices, the Ansible
 `*_image_name/_tag/_digest` triples, `k3s_node_version`,
 `k3s_node_terraform_version`, and this repo's own `RENOVATE_VERSION`.
 
-Own images (`ghcr.io/kandlerli/claude-code`, `ghcr.io/kandlerli/tickbook`)
-are pinned as `:main@sha256:…`; each build pushes the `main` tag, and
-Renovate proposes the new digest at its next run, outside any time window
-and without the three-day wait. They are public, so Renovate reads them
+Own images are proposed at Renovate's next run, outside any time window
+and without the three-day wait. `ghcr.io/kandlerli/claude-code` is pinned
+as `:main@sha256:…`, so every build on `main` becomes a digest PR.
+`ghcr.io/kandlerli/tickbook` is pinned to its release, `:1.0.1@sha256:…`:
+Renovate proposes only `X.Y.Z` tags (`allowedVersions`), so a new version
+reaches k3s only once it is released. They are public, so Renovate reads them
 without credentials.
 
 Not covered on purpose: this account's own `kandlerli/fritzbox` provider, Nextcloud AIO (`:latest`, updates itself), and
