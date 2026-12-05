@@ -22,6 +22,7 @@ const slots = [
   ["fritzbox", 0, 14],
   ["home-infra-docs", 0, 15],
   ["renovate", 0, 16],
+  ["tickbook", 0, 18],
 ];
 
 const repo = (name) => `KandlerLi/${name}`;
