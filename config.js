@@ -86,6 +86,14 @@ module.exports = {
       extractVersionTemplate: "^v(?<version>.+)$",
     },
     {
+      // home-infra's docker role: exact Docker package versions from Docker's own apt repository.
+      customType: "regex",
+      managerFilePatterns: ["/^ansible/roles/docker/defaults/main\\.yml$/"],
+      matchStrings: ['\\n  (?<depName>[a-z0-9.+-]+): "(?<currentValue>[^"]+~debian[^"]*)"'],
+      datasourceTemplate: "deb",
+      registryUrlTemplate: "https://download.docker.com/linux/debian?suite=trixie&components=stable&binaryArch=amd64",
+    },
+    {
       // ARG pins marked "# renovate: datasource=… depName=…" in Dockerfiles (k3s-apps' claude-code CLI).
       customType: "regex",
       managerFilePatterns: ["/(^|/)Dockerfile$/"],
@@ -104,8 +112,8 @@ module.exports = {
   ],
 
   packageRules: [
-    // GHCR, Quay and digests have no release timestamps, so timestamp-required holds them forever: see README.
-    { matchDatasources: ["docker"], minimumReleaseAgeBehaviour: "timestamp-optional" },
+    // GHCR, Quay, digests and apt repositories have no release timestamps, so timestamp-required holds them forever: see README.
+    { matchDatasources: ["docker", "deb"], minimumReleaseAgeBehaviour: "timestamp-optional" },
     // The regex manager above owns Terraform's image strings.
     { matchManagers: ["terraform"], matchDatasources: ["docker"], enabled: false },
     // Built from terraform-provider-fritzbox and not in any registry; bumped by hand.
@@ -115,6 +123,14 @@ module.exports = {
       matchUpdateTypes: ["minor", "patch", "digest", "pinDigest"],
       matchDepNames: ["!k3s-io/k3s", "!ghcr.io/kandlerli/**", "!@anthropic-ai/claude-code"],
       groupName: "non-major",
+    },
+    // The Docker packages move together, apart from the image updates: their rollout restarts every container on the host.
+    {
+      matchDatasources: ["deb"],
+      groupName: "Docker CE packages",
+      prBodyNotes: [
+        "> [!WARNING]\n> Docker package update: `scripts/roll-out.sh apply` upgrades the Docker daemon and restarts every container on the homeserver.",
+      ],
     },
     ...slots.map(([name, weekday]) => ({
       matchRepositories: [repo(name)],
