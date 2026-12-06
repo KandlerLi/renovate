@@ -40,7 +40,17 @@ Built-in managers: Terraform providers and modules,
 Dockerfiles, pip, Go modules. Custom regex managers: digest-pinned image
 strings in `.tf`/`.tfvars` and in workflow matrices, the Ansible
 `*_image_name/_tag/_digest` triples, `k3s_node_version`,
-`k3s_node_terraform_version`, and this repo's own `RENOVATE_VERSION`.
+`k3s_node_terraform_version`, the Docker packages in home-infra's `docker`
+role (`deb` datasource against Docker's apt repository for trixie, one
+grouped `Docker CE packages` PR), the Debian snapshot timestamp in
+home-infra's `debian_snapshot` role, and this repo's own `RENOVATE_VERSION`.
+
+The Debian snapshot uses a custom datasource on
+`snapshot.debian.org/mr/timestamp/` (the newest 60 timestamps, with
+release times derived from the timestamp itself, so the three-day wait
+applies). It is proposed once a month, in the nights of the 1st to 7th,
+and an open PR isn't moved to newer snapshots in between
+(`updateNotScheduled: false`).
 
 Own images are proposed at Renovate's next run, outside any time window
 and without the three-day wait. `ghcr.io/kandlerli/claude-code` is pinned
@@ -65,7 +75,8 @@ found CRITICALs in images months behind (tracker #54). Some Docker Hub
 images (Grafana, nginx-unprivileged) were held the same way, though the
 Hub API has timestamps for them; why is unverified. Docker images now
 use `timestamp-optional`: they keep the age check where a timestamp exists
-and skip it where none does. npm, PyPI, Actions and Terraform providers
+and skip it where none does. So do apt packages (`deb`), whose
+repositories carry no timestamps at all. npm, PyPI, Actions and Terraform providers
 stay on the strict default.
 
 ## Repos rolled out by hand

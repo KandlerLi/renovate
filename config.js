@@ -50,6 +50,16 @@ module.exports = {
   assignees: ["KandlerLi"],
   reviewers: ["KandlerLi"],
 
+  customDatasources: {
+    // snapshot.debian.org lists ~25,000 timestamps; the newest 60 (about two weeks) are enough to pick from.
+    "debian-snapshot": {
+      defaultRegistryUrlTemplate: "https://snapshot.debian.org/mr/timestamp/",
+      transformTemplates: [
+        '{"releases": [$filter(result.debian, function($v, $i, $a) { $i >= $count($a) - 60 }).{"version": $, "releaseTimestamp": $fromMillis($toMillis($, "[Y0001][M01][D01]T[H01][m01][s01]Z"))}]}',
+      ],
+    },
+  },
+
   customManagers: [
     {
       // Digest-pinned image refs in Terraform, scripts, k3s-apps' Argo CD manifests and the security-scan matrices.
@@ -86,6 +96,24 @@ module.exports = {
       extractVersionTemplate: "^v(?<version>.+)$",
     },
     {
+      // home-infra's docker role: exact Docker package versions from Docker's own apt repository.
+      customType: "regex",
+      managerFilePatterns: ["/^ansible/roles/docker/defaults/main\\.yml$/"],
+      matchStrings: ['\\n  (?<depName>[a-z0-9.+-]+): "(?<currentValue>[^"]+~debian[^"]*)"'],
+      datasourceTemplate: "deb",
+      registryUrlTemplate: "https://download.docker.com/linux/debian?suite=trixie&components=stable&binaryArch=amd64",
+    },
+    {
+      // home-infra's debian_snapshot role: the snapshot.debian.org timestamp for trixie and trixie-updates.
+      customType: "regex",
+      managerFilePatterns: ["/^ansible/roles/debian_snapshot/defaults/main\\.yml$/"],
+      matchStrings: ["debian_snapshot_timestamp: (?<currentValue>\\d{8}T\\d{6}Z)"],
+      depNameTemplate: "debian-snapshot",
+      datasourceTemplate: "custom.debian-snapshot",
+      // Every day is a "major" step, so it never lands in the non-major group.
+      versioningTemplate: "regex:^(?<major>\\d{8})T(?<minor>\\d{6})Z$",
+    },
+    {
       // ARG pins marked "# renovate: datasource=… depName=…" in Dockerfiles (k3s-apps' claude-code CLI).
       customType: "regex",
       managerFilePatterns: ["/(^|/)Dockerfile$/"],
@@ -104,8 +132,8 @@ module.exports = {
   ],
 
   packageRules: [
-    // GHCR, Quay and digests have no release timestamps, so timestamp-required holds them forever: see README.
-    { matchDatasources: ["docker"], minimumReleaseAgeBehaviour: "timestamp-optional" },
+    // GHCR, Quay, digests and apt repositories have no release timestamps, so timestamp-required holds them forever: see README.
+    { matchDatasources: ["docker", "deb"], minimumReleaseAgeBehaviour: "timestamp-optional" },
     // The regex manager above owns Terraform's image strings.
     { matchManagers: ["terraform"], matchDatasources: ["docker"], enabled: false },
     // Built from terraform-provider-fritzbox and not in any registry; bumped by hand.
@@ -116,6 +144,14 @@ module.exports = {
       matchDepNames: ["!k3s-io/k3s", "!ghcr.io/kandlerli/**", "!@anthropic-ai/claude-code"],
       groupName: "non-major",
     },
+    // The Docker packages move together, apart from the image updates: their rollout restarts every container on the host.
+    {
+      matchDatasources: ["deb"],
+      groupName: "Docker CE packages",
+      prBodyNotes: [
+        "> [!WARNING]\n> Docker package update: `scripts/roll-out.sh apply` upgrades the Docker daemon and restarts every container on the homeserver.",
+      ],
+    },
     ...slots.map(([name, weekday]) => ({
       matchRepositories: [repo(name)],
       schedule: [`* 0-5 * * ${weekday}`],
@@ -125,6 +161,16 @@ module.exports = {
       matchDepNames: ["ghcr.io/kandlerli/**"],
       schedule: ["at any time"],
       minimumReleaseAge: null,
+    },
+    // Monthly, and no rebasing onto newer snapshots in between: a fresh timestamp every run would make the PR a moving target.
+    {
+      matchDepNames: ["debian-snapshot"],
+      groupName: "Debian snapshot",
+      schedule: ["* 0-5 1-7 * *"],
+      updateNotScheduled: false,
+      prBodyNotes: [
+        "> [!WARNING]\n> Debian snapshot bump: `scripts/debian-snapshot-diff.sh <new timestamp>` lists what it upgrades. After merging, `scripts/roll-out.sh apply` and `scripts/roll-out-k3s.sh apply` run `apt full-upgrade` on the homeserver and every k3s VM; kernel and libc updates take effect at the next reboot.",
+      ],
     },
     // tickbook is deployed by release: only X.Y.Z tags, not 1, 1.0, latest, main or commit SHAs.
     { matchDepNames: ["ghcr.io/kandlerli/tickbook"], allowedVersions: "/^\\d+\\.\\d+\\.\\d+$/" },
