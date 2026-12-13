@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 env:
-  RENOVATE_VERSION: 45.12.1
+  RENOVATE_VERSION: 45.25.3
 
 jobs:
   validate:
