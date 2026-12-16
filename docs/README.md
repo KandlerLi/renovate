@@ -81,9 +81,8 @@ stay on the strict default.
 
 ## Repos rolled out by hand
 
-PRs for `rolledOutByHand` in `config.js` get the rollout checkbox that
-those repos' required `rollout-ack` check (gha-common) waits for. Tick it
-only when you will roll the update out after merging.
+PRs for `rolledOutByHand` in `config.js` get a note that the update needs a
+manual rollout after merging. Nothing checks that it happened.
 
 ## Checking a run
 
