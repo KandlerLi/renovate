@@ -27,7 +27,7 @@ const slots = [
 
 const repo = (name) => `KandlerLi/${name}`;
 
-// Rolled out by hand after merging; their required rollout-ack check (gha-common) wants this ticked.
+// Rolled out by hand after merging; their PRs say so.
 const rolledOutByHand = ["home-infra", "k3s-bootstrap", "terraform-state", "repo-infra", "fritzbox"];
 
 module.exports = {
@@ -182,7 +182,7 @@ module.exports = {
     {
       matchRepositories: rolledOutByHand.map(repo),
       prBodyNotes: [
-        "- [ ] I roll this out myself after merging, or nothing here needs a rollout. <!-- rollout-ack -->",
+        "> [!NOTE]\n> This repository is rolled out by hand: after merging, run its rollout.",
       ],
     },
     // New CLI versions can add tools the managed settings don't deny yet (ADR 0038).
