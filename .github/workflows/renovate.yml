@@ -18,7 +18,7 @@ concurrency:
 permissions: {}
 
 env:
-  RENOVATE_VERSION: 45.25.3
+  RENOVATE_VERSION: 45.39.1
 
 jobs:
   renovate:
@@ -36,7 +36,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           aws-region: eu-central-1
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
@@ -64,7 +64,7 @@ jobs:
           private-key: ${{ steps.app.outputs.private_key }}
           owner: KandlerLi
 
-      - uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
+      - uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
         with:
           configurationFile: config.js
           token: ${{ steps.token.outputs.token }}
