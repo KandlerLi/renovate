@@ -104,6 +104,15 @@ module.exports = {
       registryUrlTemplate: "https://download.docker.com/linux/debian?suite=trixie&components=stable&binaryArch=amd64",
     },
     {
+      // home-infra's monitoring role: the exact Alloy version from Grafana's apt repository.
+      customType: "regex",
+      managerFilePatterns: ["/^ansible/roles/monitoring/defaults/main\\.yml$/"],
+      matchStrings: ['monitoring_alloy_version: "(?<currentValue>[^"]+)"'],
+      depNameTemplate: "alloy",
+      datasourceTemplate: "deb",
+      registryUrlTemplate: "https://apt.grafana.com?suite=stable&components=main&binaryArch=amd64",
+    },
+    {
       // home-infra's debian_snapshot role: the snapshot.debian.org timestamp for trixie and trixie-updates.
       customType: "regex",
       managerFilePatterns: ["/^ansible/roles/debian_snapshot/defaults/main\\.yml$/"],
@@ -147,6 +156,7 @@ module.exports = {
     // The Docker packages move together, apart from the image updates: their rollout restarts every container on the host.
     {
       matchDatasources: ["deb"],
+      matchDepNames: ["!alloy"],
       groupName: "Docker CE packages",
       prBodyNotes: [
         "> [!WARNING]\n> Docker package update: `scripts/roll-out.sh apply` upgrades the Docker daemon and restarts every container on the homeserver.",
