@@ -42,7 +42,8 @@ strings in `.tf`/`.tfvars` and in workflow matrices, the Ansible
 `*_image_name/_tag/_digest` triples, `k3s_node_version`,
 `k3s_node_terraform_version`, the Docker packages in home-infra's `docker`
 role (`deb` datasource against Docker's apt repository for trixie, one
-grouped `Docker CE packages` PR), the Debian snapshot timestamp in
+grouped `Docker CE packages` PR), the Alloy package in its `monitoring`
+role (`deb` too, Grafana's repository), the Debian snapshot timestamp in
 home-infra's `debian_snapshot` role, and this repo's own `RENOVATE_VERSION`.
 
 The Debian snapshot uses a custom datasource on
