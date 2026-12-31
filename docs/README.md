@@ -40,11 +40,9 @@ Built-in managers: Terraform providers and modules,
 Dockerfiles, pip, Go modules. Custom regex managers: digest-pinned image
 strings in `.tf`/`.tfvars` and in workflow matrices, the Ansible
 `*_image_name/_tag/_digest` triples, `k3s_node_version`,
-`k3s_node_terraform_version`, the Docker packages in home-infra's `docker`
-role (`deb` datasource against Docker's apt repository for trixie, one
-grouped `Docker CE packages` PR), the Alloy package in its `monitoring`
-role (`deb` too, Grafana's repository), the Debian snapshot timestamp in
-home-infra's `debian_snapshot` role, and this repo's own `RENOVATE_VERSION`.
+`k3s_node_terraform_version`, the Alloy package in home-infra's
+`monitoring` role (`deb` datasource against Grafana's apt repository), the
+Debian snapshot timestamp in its `debian_snapshot` role, and this repo's own `RENOVATE_VERSION`.
 
 The Debian snapshot uses a custom datasource on
 `snapshot.debian.org/mr/timestamp/` (the newest 60 timestamps, with

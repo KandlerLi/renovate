@@ -96,14 +96,6 @@ module.exports = {
       extractVersionTemplate: "^v(?<version>.+)$",
     },
     {
-      // home-infra's docker role: exact Docker package versions from Docker's own apt repository.
-      customType: "regex",
-      managerFilePatterns: ["/^ansible/roles/docker/defaults/main\\.yml$/"],
-      matchStrings: ['\\n  (?<depName>[a-z0-9.+-]+): "(?<currentValue>[^"]+~debian[^"]*)"'],
-      datasourceTemplate: "deb",
-      registryUrlTemplate: "https://download.docker.com/linux/debian?suite=trixie&components=stable&binaryArch=amd64",
-    },
-    {
       // home-infra's monitoring role: the exact Alloy version from Grafana's apt repository.
       customType: "regex",
       managerFilePatterns: ["/^ansible/roles/monitoring/defaults/main\\.yml$/"],
@@ -152,15 +144,6 @@ module.exports = {
       matchUpdateTypes: ["minor", "patch", "digest", "pinDigest"],
       matchDepNames: ["!k3s-io/k3s", "!ghcr.io/kandlerli/**", "!@anthropic-ai/claude-code"],
       groupName: "non-major",
-    },
-    // The Docker packages move together, apart from the image updates: their rollout restarts every container on the host.
-    {
-      matchDatasources: ["deb"],
-      matchDepNames: ["!alloy"],
-      groupName: "Docker CE packages",
-      prBodyNotes: [
-        "> [!WARNING]\n> Docker package update: `scripts/roll-out.sh apply` upgrades the Docker daemon and restarts every container on the homeserver.",
-      ],
     },
     ...slots.map(([name, weekday]) => ({
       matchRepositories: [repo(name)],
